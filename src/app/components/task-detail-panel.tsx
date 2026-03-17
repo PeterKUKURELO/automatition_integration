@@ -21,6 +21,7 @@ interface TaskDetailPanelProps {
   open: boolean;
   onClose: () => void;
   onChecklistToggle?: (taskId: string, checklistType: 'integration' | 'production', itemId: string) => void;
+  canUpdateChecklist?: boolean;
 }
 
 const detailCardClass =
@@ -29,7 +30,7 @@ const iconClass = 'h-4 w-4 text-slate-400';
 const labelClass = 'text-xs uppercase tracking-wide text-slate-400';
 const valueClass = 'font-medium text-slate-100';
 
-export function TaskDetailPanel({ task, open, onClose, onChecklistToggle }: TaskDetailPanelProps) {
+export function TaskDetailPanel({ task, open, onClose, onChecklistToggle, canUpdateChecklist = false }: TaskDetailPanelProps) {
   if (!task) return null;
 
   return (
@@ -220,6 +221,7 @@ export function TaskDetailPanel({ task, open, onClose, onChecklistToggle }: Task
                       <Checkbox
                         id={`integration-${item.id}`}
                         checked={item.completed}
+                        disabled={!canUpdateChecklist}
                         onCheckedChange={() => onChecklistToggle?.(task.id, 'integration', item.id)}
                       />
                       <label
@@ -249,6 +251,7 @@ export function TaskDetailPanel({ task, open, onClose, onChecklistToggle }: Task
                       <Checkbox
                         id={`production-${item.id}`}
                         checked={item.completed}
+                        disabled={!canUpdateChecklist}
                         onCheckedChange={() => onChecklistToggle?.(task.id, 'production', item.id)}
                       />
                       <label

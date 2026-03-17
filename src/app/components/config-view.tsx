@@ -14,6 +14,7 @@ import {
 import { Badge } from './ui/badge';
 import { Plus, Edit, Trash2, Settings } from 'lucide-react';
 import type { AppConfig, MasterDataItem } from '../types';
+import { currencySuffixMap, currencyVisualLabelMap, schemaRuleRows } from '../lib/integration-rules';
 
 interface ConfigViewProps {
   config: AppConfig;
@@ -159,25 +160,95 @@ export function ConfigView({ config }: ConfigViewProps) {
         </TabsContent>
 
         <TabsContent value="schemas" className="mt-6">
-          <DataTable
-            title="Esquemas de Integración"
-            description="Gestiona los esquemas de integración disponibles"
-            items={config.schemas}
-            onAdd={() => alert('Agregar esquema')}
-            onEdit={(item) => alert(`Editar: ${item.name}`)}
-            onDelete={(id) => alert(`Eliminar: ${id}`)}
-          />
+          <div className="space-y-6">
+            <DataTable
+              title="Esquemas de Integración"
+              description="Gestiona los esquemas de integración disponibles"
+              items={config.schemas}
+              onAdd={() => alert('Agregar esquema')}
+              onEdit={(item) => alert(`Editar: ${item.name}`)}
+              onDelete={(id) => alert(`Eliminar: ${id}`)}
+            />
+
+            <Card>
+              <CardHeader>
+                <CardTitle>Reglas de Esquemas</CardTitle>
+                <CardDescription>
+                  Referencia operativa de ambiente inicial y sufijo automático usado en el nombre del comercio.
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Esquema</TableHead>
+                      <TableHead>Inicio</TableHead>
+                      <TableHead>Sufijo</TableHead>
+                      <TableHead>Regla</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {schemaRuleRows.map((rule) => (
+                      <TableRow key={rule.schema}>
+                        <TableCell className="font-medium">{rule.schema}</TableCell>
+                        <TableCell>
+                          <Badge variant="outline">{rule.startEnvironment}</Badge>
+                        </TableCell>
+                        <TableCell>
+                          <Badge>{rule.suffix}</Badge>
+                        </TableCell>
+                        <TableCell className="text-sm text-gray-600">{rule.note}</TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </CardContent>
+            </Card>
+          </div>
         </TabsContent>
 
         <TabsContent value="currencies" className="mt-6">
-          <DataTable
-            title="Monedas"
-            description="Gestiona las monedas soportadas"
-            items={config.currencies}
-            onAdd={() => alert('Agregar moneda')}
-            onEdit={(item) => alert(`Editar: ${item.name}`)}
-            onDelete={(id) => alert(`Eliminar: ${id}`)}
-          />
+          <div className="space-y-6">
+            <DataTable
+              title="Monedas"
+              description="Gestiona las monedas soportadas"
+              items={config.currencies}
+              onAdd={() => alert('Agregar moneda')}
+              onEdit={(item) => alert(`Editar: ${item.name}`)}
+              onDelete={(id) => alert(`Eliminar: ${id}`)}
+            />
+
+            <Card>
+              <CardHeader>
+                <CardTitle>Reglas de Moneda</CardTitle>
+                <CardDescription>
+                  Visualización usada en el selector y sufijo corto aplicado al nombre automático.
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Moneda</TableHead>
+                      <TableHead>Visual</TableHead>
+                      <TableHead>Sufijo</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {Object.entries(currencySuffixMap).map(([currency, suffix]) => (
+                      <TableRow key={currency}>
+                        <TableCell className="font-medium">{currency}</TableCell>
+                        <TableCell>{currencyVisualLabelMap[currency as keyof typeof currencyVisualLabelMap]}</TableCell>
+                        <TableCell>
+                          <Badge>{suffix}</Badge>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </CardContent>
+            </Card>
+          </div>
         </TabsContent>
 
         <TabsContent value="statuses" className="mt-6">

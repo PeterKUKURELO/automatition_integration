@@ -4,27 +4,45 @@ import { Button } from './ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
 import { Input } from './ui/input';
 import { Label } from './ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 import payMeLogo from '../../assets/imgs/Pay-Me_Logo.png';
+import { mockUsers } from '../data/mockData';
+import type { User } from '../types';
+import { getRoleLabel } from '../lib/role-access';
 
 interface LoginScreenProps {
-  onLogin: () => void;
+  onLogin: (user: User) => void;
 }
 
 export function LoginScreen({ onLogin }: LoginScreenProps) {
+  const [selectedUserId, setSelectedUserId] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
 
+  const selectedUser = mockUsers.find((user) => user.id === selectedUserId);
+
+  const handleUserChange = (userId: string) => {
+    const user = mockUsers.find((item) => item.id === userId);
+    setSelectedUserId(userId);
+    setEmail(user?.email ?? '');
+  };
+
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
+    if (!selectedUser) {
+      setError('Selecciona un perfil para continuar.');
+      return;
+    }
+
     if (!email.trim() || !password.trim()) {
-      setError('Ingresa tu correo y contrasena para continuar.');
+      setError('Selecciona el perfil e ingresa una contrasena para continuar.');
       return;
     }
 
     setError('');
-    onLogin();
+    onLogin(selectedUser);
   };
 
   return (
@@ -47,11 +65,29 @@ export function LoginScreen({ onLogin }: LoginScreenProps) {
               <CardHeader className="space-y-1">
                 <CardTitle className="text-2xl text-slate-900">Iniciar sesion</CardTitle>
                 <CardDescription className="text-slate-500">
-                  Accede para gestionar integraciones y seguimiento comercial.
+                  Accede con un perfil demo para probar la experiencia de comercial, integrador o administrador.
                 </CardDescription>
               </CardHeader>
               <CardContent>
                 <form onSubmit={handleSubmit} className="space-y-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="userProfile" className="text-slate-700">
+                      Perfil
+                    </Label>
+                    <Select value={selectedUserId} onValueChange={handleUserChange}>
+                      <SelectTrigger id="userProfile" className="border-slate-300 bg-white text-slate-900 focus-visible:ring-slate-300">
+                        <SelectValue placeholder="Selecciona un perfil" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {mockUsers.map((user) => (
+                          <SelectItem key={user.id} value={user.id}>
+                            {getRoleLabel(user.role)}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+
                   <div className="space-y-2">
                     <Label htmlFor="email" className="text-slate-700">
                       Correo
@@ -64,6 +100,7 @@ export function LoginScreen({ onLogin }: LoginScreenProps) {
                         placeholder="tu.correo@pay-me.com"
                         value={email}
                         onChange={(event) => setEmail(event.target.value)}
+                        readOnly={Boolean(selectedUser)}
                         className="border-slate-300 bg-white pl-9 text-slate-900 placeholder:text-slate-400 focus-visible:ring-slate-300"
                       />
                     </div>
@@ -87,6 +124,14 @@ export function LoginScreen({ onLogin }: LoginScreenProps) {
                   </div>
 
                   {error ? <p className="text-sm text-red-600">{error}</p> : null}
+
+                  <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-600">
+                    Comercial: registra la información del comercio.
+                    <br />
+                    Integrador: revisa datos y gestiona checklist/scripts.
+                    <br />
+                    Administrador: monitorea métricas y configuración.
+                  </div>
 
                   <Button
                     type="submit"

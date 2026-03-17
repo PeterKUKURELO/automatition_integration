@@ -1,4 +1,4 @@
-import { Bell, Settings, User } from 'lucide-react';
+import { Bell, LogOut, Settings, User } from 'lucide-react';
 import { Button } from './ui/button';
 import {
   DropdownMenu,
@@ -12,6 +12,7 @@ import { Avatar, AvatarFallback } from './ui/avatar';
 import type { User as UserType } from '../types';
 import { Link } from 'react-router';
 import payMeLogo from '../../assets/imgs/Pay-Me_Logo.png';
+import { canAccessCalendar, canAccessConfig, canAccessNotes, getRoleLabel } from '../lib/role-access';
 
 interface NavbarProps {
   user: UserType;
@@ -21,6 +22,12 @@ interface NavbarProps {
 
 export function Navbar({ user, onLogout }: NavbarProps) {
   const navItemClass = 'text-slate-200 hover:bg-white/10 hover:text-white';
+  const navItems = [
+    { path: '/', label: 'Inicio' },
+    ...(canAccessCalendar(user.role) ? [{ path: '/calendar', label: 'Calendario' }] : []),
+    ...(canAccessNotes(user.role) ? [{ path: '/notes', label: 'Notas Diarias' }] : []),
+    ...(canAccessConfig(user.role) ? [{ path: '/config', label: 'Configuracion' }] : []),
+  ];
 
   const getInitials = (name: string) => {
     return name
@@ -31,19 +38,6 @@ export function Navbar({ user, onLogout }: NavbarProps) {
       .slice(0, 2);
   };
 
-  const getRoleLabel = (role: string) => {
-    switch (role) {
-      case 'admin':
-        return 'Administrador';
-      case 'integrator':
-        return 'Integrador';
-      case 'commercial':
-        return 'Comercial';
-      default:
-        return role;
-    }
-  };
-
   return (
     <nav className="sticky top-0 z-50 w-full border-b border-white/10 bg-[radial-gradient(circle_at_12%_-120%,rgba(201,60,245,0.35),transparent_48%),radial-gradient(circle_at_92%_220%,rgba(46,155,255,0.28),transparent_45%),linear-gradient(120deg,#140a2c_0%,#020b30_58%,#062349_100%)] shadow-[0_10px_30px_rgba(2,6,23,0.35)] backdrop-blur-xl">
       <div className="flex h-16 items-center px-6">
@@ -52,26 +46,13 @@ export function Navbar({ user, onLogout }: NavbarProps) {
         </div>
 
         <div className="ml-12 flex gap-1">
-          <Link to="/">
-            <Button variant="ghost" className={navItemClass}>
-              Inicio
-            </Button>
-          </Link>
-          <Link to="/calendar">
-            <Button variant="ghost" className={navItemClass}>
-              Calendario
-            </Button>
-          </Link>
-          <Link to="/notes">
-            <Button variant="ghost" className={navItemClass}>
-              Notas Diarias
-            </Button>
-          </Link>
-          <Link to="/config">
-            <Button variant="ghost" className={navItemClass}>
-              Configuracion
-            </Button>
-          </Link>
+          {navItems.map((item) => (
+            <Link key={item.path} to={item.path}>
+              <Button variant="ghost" className={navItemClass}>
+                {item.label}
+              </Button>
+            </Link>
+          ))}
         </div>
 
         <div className="ml-auto flex items-center gap-3">
@@ -80,11 +61,22 @@ export function Navbar({ user, onLogout }: NavbarProps) {
             <span className="absolute right-1 top-1 h-2 w-2 rounded-full bg-[#FF4D4F]" />
           </Button>
 
-          <Link to="/config">
-            <Button variant="ghost" size="icon" className="text-slate-200 hover:bg-white/10 hover:text-white">
-              <Settings className="h-5 w-5" />
-            </Button>
-          </Link>
+          {canAccessConfig(user.role) ? (
+            <Link to="/config">
+              <Button variant="ghost" size="icon" className="text-slate-200 hover:bg-white/10 hover:text-white">
+                <Settings className="h-5 w-5" />
+              </Button>
+            </Link>
+          ) : null}
+
+          <Button
+            variant="outline"
+            onClick={onLogout}
+            className="border-white/20 bg-white/6 text-slate-100 hover:bg-white/12 hover:text-white"
+          >
+            <LogOut className="mr-2 h-4 w-4" />
+            Cerrar sesión
+          </Button>
 
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -105,7 +97,7 @@ export function Navbar({ user, onLogout }: NavbarProps) {
               <DropdownMenuSeparator />
               <DropdownMenuItem>
                 <User className="mr-2 h-4 w-4" />
-                Perfil
+                {getRoleLabel(user.role)}
               </DropdownMenuItem>
               <DropdownMenuItem>
                 <Settings className="mr-2 h-4 w-4" />

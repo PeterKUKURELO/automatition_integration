@@ -26,9 +26,11 @@ interface TasksTableProps {
   onViewTask: (task: IntegrationTask) => void;
   onEditTask: (task: IntegrationTask) => void;
   onDeleteTask: (taskId: string) => void;
+  canEdit?: boolean;
+  canDelete?: boolean;
 }
 
-export function TasksTable({ tasks, onViewTask, onEditTask, onDeleteTask }: TasksTableProps) {
+export function TasksTable({ tasks, onViewTask, onEditTask, onDeleteTask, canEdit = false, canDelete = false }: TasksTableProps) {
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10;
 
@@ -131,22 +133,26 @@ export function TasksTable({ tasks, onViewTask, onEditTask, onDeleteTask }: Task
                     >
                       <Eye className="h-4 w-4" />
                     </Button>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      onClick={() => onEditTask(task)}
-                      className="h-8 w-8 text-slate-300 hover:bg-white/10 hover:text-[#a78bfa]"
-                    >
-                      <Edit className="h-4 w-4" />
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      onClick={() => onDeleteTask(task.id)}
-                      className="h-8 w-8 text-slate-300 hover:bg-white/10 hover:text-[#ff7b83]"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
+                    {canEdit ? (
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => onEditTask(task)}
+                        className="h-8 w-8 text-slate-300 hover:bg-white/10 hover:text-[#a78bfa]"
+                      >
+                        <Edit className="h-4 w-4" />
+                      </Button>
+                    ) : null}
+                    {canDelete ? (
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => onDeleteTask(task.id)}
+                        className="h-8 w-8 text-slate-300 hover:bg-white/10 hover:text-[#ff7b83]"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    ) : null}
                   </div>
                 </TableCell>
               </TableRow>

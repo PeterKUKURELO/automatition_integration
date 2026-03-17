@@ -8,6 +8,22 @@ export const currentUser: User = {
   role: 'admin',
 };
 
+export const mockUsers: User[] = [
+  currentUser,
+  {
+    id: '2',
+    name: 'Ana García',
+    email: 'ana.garcia@alignet.com',
+    role: 'commercial',
+  },
+  {
+    id: '3',
+    name: 'María Quispe',
+    email: 'maria.quispe@alignet.com',
+    role: 'integrator',
+  },
+];
+
 // Mock Tasks
 export const mockTasks: IntegrationTask[] = [
   {
@@ -194,14 +210,13 @@ export const appConfig: AppConfig = {
     { id: '2', name: 'production', active: true },
   ],
   schemas: [
-    { id: '1', name: 'MODAL', active: true },
-    { id: '2', name: 'SDK', active: true },
-    { id: '3', name: 'READYPAGO', active: true },
-    { id: '4', name: 'VPOS', active: true },
-    { id: '5', name: 'FLEX', active: true },
-    { id: '6', name: 'PRESTASHOP', active: true },
-    { id: '7', name: 'WOOCOMMERCE', active: true },
-    { id: '8', name: 'VTEX', active: true },
+    { id: '1', name: 'SDK', active: true },
+    { id: '2', name: 'READYPAGO', active: true },
+    { id: '3', name: 'VPOS', active: true },
+    { id: '4', name: 'FLEX', active: true },
+    { id: '5', name: 'PRESTASHOP', active: true },
+    { id: '6', name: 'WOOCOMMERCE', active: true },
+    { id: '7', name: 'VTEX', active: true },
   ],
   currencies: [
     { id: '1', name: 'PEN', active: true },
